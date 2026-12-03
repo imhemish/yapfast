@@ -166,6 +166,11 @@ stays on the releases page. A prerelease is never
 releases, and takes a nightly AppImage to the latest stable release, not the
 next nightly.
 
+For a standalone x86_64 Linux build with both Discord and Matrix, run the
+`Linux (Discord + Matrix)` workflow from Actions. It builds the AppImage and
+uploads it with the exact source archive as a workflow artifact; it does not
+create a release or upload the `.zsync` update file.
+
 ## Which build is running
 
 Settings shows which build it's in, in two lines under its sections, and

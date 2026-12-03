@@ -46,6 +46,10 @@ def main():
     parser.add_argument(
         "--full", action="store_true", help="include both Discord and Matrix (nightly build)"
     )
+    parser.add_argument(
+        "--source-url",
+        help="URL where this build's source archive is published; defaults to its release tag",
+    )
     args = parser.parse_args()
     arch = platform.machine()
     if arch not in ("x86_64", "aarch64"):
@@ -106,9 +110,10 @@ def main():
         doc = appdir / "usr/share/doc/yapfast"
         doc.mkdir(parents=True)
         shutil.copy2(ROOT / "LICENSE", doc / "LICENSE")
+        source_url = args.source_url or f"https://github.com/yapfast/yapfast/releases/tag/v{version}"
         (doc / "SOURCE.txt").write_text(
             f"The source code of this build of Yapfast {version} is published with it:\n\n"
-            f"  https://github.com/yapfast/yapfast/releases/tag/v{version}\n"
+            f"  {source_url}\n"
             f"  {source_path.name}, SHA-256 in BUILD.json\n\n"
             + (
                 "The archive includes the exact source of the libraries this build includes under the AGPL.\n\n"

@@ -1,0 +1,40 @@
+name: Linux (Discord + Matrix)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-full-${{ github.ref }}
+
+jobs:
+  appimage:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          github_access_token: ${{ github.token }}
+      - id: version
+        run: |
+          current=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          IFS=. read -r major minor _ <<< "${current%%-*}"
+          echo "version=$major.$((minor + 1)).0-nightly.$(date -u +%Y%m%d).$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+      - name: Set build version
+        run: scripts/set-version "${{ steps.version.outputs.version }}"
+      - name: Fetch the toolchain and crates
+        run: nix develop path:./nix --command cargo fetch --locked
+      - name: Build AppImage with Discord and Matrix
+        run: scripts/build-appimage --full --source-url "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: yapfast-linux-x86_64-discord-matrix
+          path: |
+            target/dist/linux/Yapfast-*.AppImage
+            target/dist/linux/Yapfast-*-full-source.zip
+          if-no-files-found: error
+          compression-level: 0
